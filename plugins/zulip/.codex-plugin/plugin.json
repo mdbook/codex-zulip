@@ -1,0 +1,8 @@
+{
+  "name": "zulip",
+  "version": "0.1.0",
+  "description": "Zulip messages that reach your running Codex session, plus read and reply tools.",
+  "license": "GPL-3.0-or-later",
+  "mcpServers": "./.mcp.json",
+  "hooks": "./hooks/hooks.json"
+}

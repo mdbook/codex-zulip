@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "zulip": {
+      "type": "stdio",
+      "command": "python3",
+      "args": ["-I", "-c", "import json,os; from pathlib import Path; root=Path(json.loads((Path(os.environ['CODEX_HOME'])/'zulip/package.json').read_text())['root']); os.chdir(root); os.environ['UV_NO_CONFIG']='1'; os.execvp('uv',['uv','run','--no-config','--no-project','--script',str(root/'server.py')])"],
+      "env_vars": ["CODEX_HOME"]
+    }
+  }
+}

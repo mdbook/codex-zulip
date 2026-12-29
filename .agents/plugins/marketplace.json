@@ -1,0 +1,5 @@
+{
+  "name": "fleet-local",
+  "owner": {"name": "Fleet maintainers"},
+  "plugins": [{"name": "zulip", "source": "./plugins/zulip", "description": "Codex Zulip push and tools"}]
+}

@@ -1,0 +1,6 @@
+{
+  "hooks": {
+    "SessionStart": [{"hooks": [{"type": "command", "timeout": 40, "command": "python3 \"${PLUGIN_ROOT}/hook.py\""}]}],
+    "Stop": [{"hooks": [{"type": "command", "timeout": 10, "command": "python3 \"${PLUGIN_ROOT}/hook.py\""}]}]
+  }
+}
