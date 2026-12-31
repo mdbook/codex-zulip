@@ -191,7 +191,11 @@ def reset_return(store, cfg, previous):
             return  # A continuously enabled restart must keep its thread and checkpoints.
         except GapfillExhausted:
             reason = 'scan outside gap-fill window'
-    cutoff = previous.get('disabled_at', time.time()-15*60)
+    cutoff = time.time()-15*60
+    if 'disabled_at' in previous:
+        # Zulip times are whole seconds: a message from the second of the disable may have come after it.
+        # Keep that whole second above the boundary; the ledger drops what was already taken in.
+        cutoff = math.floor(previous['disabled_at'])-1
     boundary = store.baseline()
     maximum = cfg.get('gapfill_max', 5000)
     for _, args in bus.lanes():

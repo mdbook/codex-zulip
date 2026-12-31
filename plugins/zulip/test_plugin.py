@@ -531,7 +531,7 @@ class CoreTests(unittest.TestCase):
             self.store.checkpoint(lane, mid)
         self.offer(10)
         self.store.update(10, state='uncertain', thread=T1)
-        private_json(self.store.root/'config.json', dict(enabled=False, disabled_at=1000))
+        private_json(self.store.root/'config.json', dict(enabled=False, disabled_at=1001))
         def history(args):
             self.assertFalse(settings(self.home)[1]['enabled'])
             return self.return_history([5, 10, 20, 30] if '--dms' in args else [5, 10])
@@ -557,6 +557,29 @@ class CoreTests(unittest.TestCase):
             ids, _ = runtime.bus.recent(self.store)
             self.assertEqual(runtime.intake(ids, self.cfg, 'self@example.test'), [])
         self.assertEqual([r['id'] for r in self.store.pending()], [10, 30, 31])
+
+    def test_message_in_the_second_of_the_disable_arrives_once_after_the_next_install(self):
+        self.route()
+        self.store.checkpoint('dms', 5)
+        c = FakeClient()
+        self.offer(10)
+        self.assertEqual(Dispatcher(self.store, self.cfg, lambda: c).drain(), 1)
+        with patch.object(installer.time, 'time', return_value=1000.7):
+            installer.disable(self.home)
+        # Zulip times are whole seconds. 10 was delivered before the disable; 11 and 12 were never seen.
+        stamps = {9: 999, 10: 1000, 11: 1000, 12: 1001}
+        bus = server.Bus(self.cfg)
+        with patch.object(server.Bus, 'run', return_value=self.return_history(stamps)), \
+             patch.object(server.Bus, 'read', side_effect=lambda mid: message(mid, timestamp=stamps[mid])):
+            self.install_bundle()
+            self.assertEqual(self.store.baseline(), 9)
+            self.route(T2)
+            for delivered in (2, 0):  # the second scan finds nothing new
+                ids, _ = bus.recent(self.store)
+                self.assertEqual(self.bare_runtime(bus).intake(ids, self.cfg, 'self@example.test'), [])
+                self.assertEqual(Dispatcher(self.store, self.cfg, lambda: c).drain(), delivered)
+        self.assertEqual([p['clientUserMessageId'] for m, p in c.calls if m == 'turn/start'],
+                         ['zulip-10', 'zulip-11', 'zulip-12'])
 
     def test_enabled_but_exhausted_scan_uses_recent_window(self):
         self.route()

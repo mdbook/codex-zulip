@@ -24,6 +24,8 @@
   now needs `--allow-anyone`**, also on the first re-run of an install that had no `--allow-from`.
 - `--disable` keeps the settings, and keeps waiting messages for the next install. The export to
   `bus/events` now needs `--legacy-export`.
+- A message sent in the same second as `--disable` is no longer lost: it is delivered after the next
+  install.
 - A waiting message is checked against the current sender, follow and channel settings before it is
   sent. One that no longer passes is kept as `filtered`, and the status shows its ID and the reason.
 - New options `--gapfill-count`, `--gapfill-max`, `--gapfill-interval` and `--no-follow`.

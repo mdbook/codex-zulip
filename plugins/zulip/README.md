@@ -96,7 +96,8 @@ scans cover reconnects. If a scan cannot reach the previous one within `gapfill_
 degraded and the checkpoint stays put: look at the history and raise the limit with `--gapfill-max`.
 
 `--disable` keeps the settings and leaves waiting messages in the SQLite ledger. Re-enabling resets the
-replay baseline to the newest message at or before the disable, and renames the old `thread_id` so a
+replay baseline to the newest message from before the second of the disable (Zulip times are whole
+seconds; the ledger keeps messages already taken in from arriving twice), and renames the old `thread_id` so a
 fresh session gets registered. The waiting messages then go to that session, if the settings still allow
 them. Every waiting message is checked against the current `allow_from`, `follow` and `channel` before it
 is sent. One that no longer passes becomes `filtered`: it is kept but not delivered, and setup,
