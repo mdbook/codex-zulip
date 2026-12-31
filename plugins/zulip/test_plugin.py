@@ -1418,8 +1418,11 @@ class CoreTests(unittest.TestCase):
 
     def test_ci_installs_the_websocket_client_version_the_server_declares(self):
         root=Path(server.__file__).resolve().parent
+        ci=root.parents[1]/'.gitlab-ci.yml'
+        if not ci.exists():
+            self.skipTest('.gitlab-ci.yml is not in the published copy')
         pin=re.search(r'websocket-client==[\d.]+',(root/'server.py').read_text()).group()
-        self.assertIn(pin+' ',(root.parents[1]/'.gitlab-ci.yml').read_text())
+        self.assertIn(pin+' ',ci.read_text())
 
     def test_runtime_dir_preference_and_squatted_directory_refusal(self):
         runtime=self.home/'runtime';runtime.mkdir(mode=0o700)

@@ -14,7 +14,7 @@ but you do by hand what the driver did:
 | With the driver | Without it |
 |---|---|
 | Starts Codex with its app server | You start both with `host.py` (step 4) |
-| Records which session gets the messages | You write the session id to a file (step 5), and again after every `/new` |
+| Records which session gets the messages | You write the session id to a file (step 5), and again after every `/new` or restart |
 | Trusts the plugin's two hooks | You approve them in Codex |
 | Holds delivery while you are typing or resetting | Nothing does: an incoming message can start a turn at any moment |
 
@@ -47,6 +47,8 @@ export ZBUS_ENV="$HOME/.alice-bot-env"   # holds ZULIP_SITE, ZULIP_BOT_EMAIL, ZU
 zbus whoami
 ```
 
+Use the name you gave the bot env file when you set up zbus, here and in step 4.
+
 ### 2. Make a Codex home
 
 ```sh
@@ -78,8 +80,9 @@ python3 plugins/zulip/setup.py \
 `--cwd` is the folder your agent works in; change it if that is not this one. A session started
 anywhere else gets nothing. `--channel` names a channel on your server: setup requires one even if you
 only want DMs, because the listener waits on it, and any DM wakes it too. Posts in it are delivered
-only with `--follow`. `--allow-from` is who may wake the agent. To let **anyone** who can DM the bot
-put text into your session, pass `--allow-anyone` instead. Setup refuses to run with neither.
+only with `--follow`; the bot must be in the channel for that (`zbus join general`). `--allow-from` is
+who may wake the agent. To let **anyone** who can DM the bot put text into your session, pass
+`--allow-anyone` instead. Setup refuses to run with neither.
 
 Setup checks the settings before it writes anything and turns the plugin on as its last step, so a
 run that fails enables nothing new.
@@ -100,14 +103,17 @@ python3 plugins/zulip/host.py --socket "$SOCK" \
   --wrapper "$(command -v codex)" --config-check "$(command -v true)"
 ```
 
-If `--cwd` was another folder, `cd` there and give `host.py` by its full path. `--config-check` is a
-program that runs before Codex starts and stops the launch if it fails; `true` checks nothing.
+If `--cwd` was another folder, `cd` there and give `host.py` by its full path. `--wrapper` is the
+command that starts Codex. `--config-check` is a program that runs before Codex starts and stops the
+launch if it fails; `true` checks nothing.
+
+If Codex offers to update itself, choose **Skip until next version**. **Update now** is preselected,
+and only 0.164.0 is tested.
 
 Codex asks you to review the plugin's two hooks: choose **Trust all and continue** (or open `/hooks`).
 
 Then send the agent any first message, for example `hello`. This registers the session; without it
-nothing is delivered. Do the same after every `/new`. (If you trusted the hooks after your first
-message, run `/new` and send another.)
+nothing is delivered. (If you trusted the hooks after your first message, run `/new` and send another.)
 
 ### 5. Choose the session
 
@@ -117,13 +123,19 @@ Find the session id with `/status` in Codex, then in another terminal:
 echo 'paste-the-session-id' > "$HOME/.codex-alice/thread_id"
 ```
 
+**After every `/new` and every restart of Codex, send a first message and write the new id again.**
+Until you do, messages keep going to the old session, where you do not see them.
+
 ### 6. Check that it works
 
 DM the bot from your own account. The message should show up in the session, marked `[bus DM #...]`.
 If it does not, ask the agent to call the zulip `status` tool, or (in the terminal you ran step 3 in) read
-`$CODEX_HOME/zulip/health.json`: `state` should be `ok`. No `health.json` means the plugin's server did
-not start: check `/mcp` in Codex. The app server's own log is `zulip-server.log`, next to the socket
-(`ls "$(dirname "$SOCK")"`).
+`$CODEX_HOME/zulip/health.json`: `state` should be `ok`, and `thread_id` the id that `/status` shows. If
+the ids differ, messages go to another session: repeat step 5. No `health.json` means the plugin's
+server did not start: check `/mcp` in Codex. The app server's own log is `zulip-server.log`, next to
+the socket (`ls "$(dirname "$SOCK")"`).
+
+If Codex asks you to approve the agent's `reply` call, the reply waits until you do.
 
 ## Turn it off
 
@@ -162,7 +174,8 @@ uv run --python 3.12 --with pytest --with websocket-client==1.9.2 \
   python -m pytest -q -p no:cacheprovider plugins/zulip/test_plugin.py
 ```
 
-Six tests need a driver script and are skipped unless `CODEX_DRIVER` is set.
+Six tests need a driver script and are skipped unless `CODEX_DRIVER` is set. One checks
+`.gitlab-ci.yml` and is skipped where that file is missing, as in the GitHub copy.
 
 ## License
 

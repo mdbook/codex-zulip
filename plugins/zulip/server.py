@@ -610,7 +610,7 @@ def call_tool(name, args, home, store, runtime):
             raise ValueError('private reply requires explicit recipients (preserve group DMs)')
         participants = origin['recipients'] if 'recipients' in origin else dm_recipients(origin, '')
         if not participants:
-            raise ValueError('DM participant metadata unavailable; use gated zbus with all intended recipients')
+            raise ValueError('DM participant metadata unavailable; use zbus dm with all intended recipients')
         recipients = [r.strip().lower() for r in recipients if r.strip().lower() != origin.get('self_email')]
         if origin['sender_email'].lower() not in recipients or set(recipients) != {r.lower() for r in participants}:
             raise ValueError('reply recipients must match the original DM participants including its sender')

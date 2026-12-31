@@ -30,6 +30,10 @@
 - After a crash, `host.py` no longer refuses to start because another process now has the old host's
   process number.
 - Files that Codex creates under `host.py` follow your own umask again instead of always being private.
+- The README now says that after `/new` or a restart, messages keep going to the old session until you
+  write the new id to `thread_id`.
+- If the boot script fails, the agent is told to use `zbus dm --threads` to find unanswered messages.
+- The test that reads `.gitlab-ci.yml` is skipped where that file is missing, as in the GitHub copy.
 
 ## 0.1.0
 

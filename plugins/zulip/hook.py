@@ -9,8 +9,8 @@ import time
 from bridge import Store, settings
 
 
-BOOT_DMS_TIMEOUT = 20  # The reused script bounds unanswered-dms to 15 seconds.
-BOOT_DMS_UNAVAILABLE = 'Your unanswered bus DMs could not be listed at this start: run unanswered-dms yourself before resuming.'
+BOOT_DMS_TIMEOUT = 20  # Seconds for the boot script; the hook itself gets 40 (hooks/hooks.json).
+BOOT_DMS_UNAVAILABLE = 'Your unanswered bus DMs could not be listed at this start: look for them yourself with `zbus dm --threads` before resuming.'
 
 
 def boot_dms(cfg):
